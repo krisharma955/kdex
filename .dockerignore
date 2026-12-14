@@ -10,4 +10,4 @@ mvnw.cmd
 *.iml
 .vscode
 .env
-docker-compose.yaml
+docker-compose.yml

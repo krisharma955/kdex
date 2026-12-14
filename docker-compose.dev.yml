@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres
+    container_name: kdex_pg
+    environment:
+      - POSTGRES_DB=kdex_db
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+
+    ports:
+      - '5432:5432'
+
+    volumes:
+      - kdex_pg_data:/var/lib/postgresql
+
+  kdex:
+    container_name: kdex_be
+    build:
+      network: host
+      context: .
+      dockerfile: Dockerfile
+
+    environment:
+      SPRING_APPLICATION_NAME: ${SPRING_APPLICATION_NAME}
+
+      DB_URL: ${DB_URL}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_EXPIRATION: ${JWT_EXPIRATION}
+
+      APP_ADMIN_FULLNAME: ${APP_ADMIN_FULLNAME}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD}
+
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS}
+
+      STRIPE_API_SECRET: ${STRIPE_API_SECRET}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+
+    ports:
+      - '8080:8080'
+
+    depends_on:
+      - postgres
+
+volumes:
+  kdex_pg_data:
