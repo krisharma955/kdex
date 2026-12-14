@@ -39,5 +39,5 @@ jobs:
                     --name kdex_be \
                     --restart unless-stopped \
                     -p 8080:8080 \
-                    --env-file .env \
+                    --env-file /home/ubuntu/env \
                     krisharma955/kdex:${{ github.sha }}
