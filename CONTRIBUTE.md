@@ -1,4 +1,35 @@
-## Docker Installation
+## Manual Installation (Without Docker)
+- Install Java JDK 21:
+- Download and install JDK 21.
+- Verify installation:
+  - `java -version`
+- Install Apache Maven:
+- Download and install Maven.
+- Verify installation:
+  - `mvn -version`
+- Install PostgreSQL:
+    - Download and install PostgreSQL.
+    - Start the PostgreSQL server.
+    - Create a database:
+        - Database name: kdex_db
+        - Username: user
+        - Password: password
+        - Port: 5432
+- Clone this repository and navigate into it:
+    - `git clone https://github.com/krisharma955/kdex.git`
+    - cd kdex
+- Configure environment variables:
+    - `cp .env.example .env`
+- Update the .env file with your PostgreSQL credentials and other required configuration values.
+- Set the database host to localhost and port to 5432.
+- Build the application:
+    - `mvn clean package -DskipTests`
+- Run the application:
+    - `java -jar target/*.jar`
+- Access the backend:
+    - `http://localhost:8080`
+
+# Docker Installation
 - Install Docker for your operating system
 - Clone this repository and cd into it
 - Create a Network
