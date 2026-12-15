@@ -41,3 +41,11 @@ stripe:
   api:
     secret: ${STRIPE_API_SECRET}
     webhook-secret: ${STRIPE_WEBHOOK_SECRET}
+
+# Optional Google sign-in. Inject values through the deployment environment.
+clerk:
+  enabled: ${CLERK_ENABLED:false}
+  issuer: ${CLERK_ISSUER:}
+  jwks-url: ${CLERK_JWKS_URL:}
+  secret-key: ${CLERK_SECRET_KEY:}
+  authorized-parties: ${CLERK_AUTHORIZED_PARTIES:}

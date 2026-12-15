@@ -37,13 +37,21 @@ public class ClerkIdentityVerifier {
 
     @Autowired
     public ClerkIdentityVerifier(
-            @Value("${CLERK_ISSUER:}") String issuer,
-            @Value("${CLERK_SECRET_KEY:}") String secret,
-            @Value("${CLERK_AUTHORIZED_PARTIES:}") String parties) {
+            @Value("${clerk.issuer:}") String issuer,
+            @Value("${clerk.jwks-url:}") String jwksUrl,
+            @Value("${clerk.secret-key:}") String secret,
+            @Value("${clerk.authorized-parties:}") String parties) {
         this.issuer = issuer.strip().replaceFirst("/$", "");
         URI issuerUri = URI.create(this.issuer);
         if (!isOrigin(issuerUri, false) || secret.isBlank()) {
             throw new IllegalStateException("Clerk requires an HTTPS issuer origin and a backend secret key.");
+        }
+        URI keys = URI.create(jwksUrl.isBlank() ? this.issuer + "/.well-known/jwks.json" : jwksUrl.strip());
+        if (!"https".equals(keys.getScheme()) || !issuerUri.getHost().equalsIgnoreCase(keys.getHost())
+                || httpsPort(issuerUri) != httpsPort(keys) || keys.getUserInfo() != null
+                || keys.getFragment() != null || keys.getQuery() != null
+                || keys.getPath() == null || keys.getPath().isBlank() || "/".equals(keys.getPath())) {
+            throw new IllegalStateException("Clerk JWKS must be an HTTPS URL on the configured issuer origin.");
         }
         this.allowedParties = Arrays.stream(parties.split(",")).map(String::strip)
                 .filter(value -> !value.isEmpty()).collect(Collectors.toUnmodifiableSet());
@@ -56,7 +64,7 @@ public class ClerkIdentityVerifier {
                 .followRedirects(HttpClient.Redirect.NEVER).build());
         requestFactory.setReadTimeout(Duration.ofSeconds(5));
         var jwksClient = new RestTemplate(requestFactory);
-        NimbusJwtDecoder verifier = NimbusJwtDecoder.withJwkSetUri(this.issuer + "/.well-known/jwks.json")
+        NimbusJwtDecoder verifier = NimbusJwtDecoder.withJwkSetUri(keys.toString())
                 .restOperations(jwksClient).build();
         verifier.setJwtValidator(JwtValidators.createDefaultWithIssuer(this.issuer));
         this.decoder = verifier;
@@ -120,6 +128,10 @@ public class ClerkIdentityVerifier {
                 && jwt.getExpiresAt() != null && jwt.getExpiresAt().isAfter(Instant.now())
                 && azp != null && allowedParties.contains(azp)
                 && !"pending".equals(jwt.getClaimAsString("sts"));
+    }
+
+    private static int httpsPort(URI uri) {
+        return uri.getPort() == -1 ? 443 : uri.getPort();
     }
 
     private static boolean isOrigin(URI uri, boolean allowLoopbackHttp) {

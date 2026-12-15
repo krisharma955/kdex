@@ -6,6 +6,7 @@ Existing KDEX email/password authentication is unchanged. Google sign-in exchang
 2. Configure the backend process (not the browser):
    - `CLERK_ENABLED=true`
    - `CLERK_ISSUER`: your HTTPS Frontend API origin, without a path.
+   - `CLERK_JWKS_URL`: optional; defaults to `CLERK_ISSUER` followed by `/.well-known/jwks.json`. If set, use the HTTPS JWKS URL on the same Clerk Frontend API origin.
    - `CLERK_SECRET_KEY`: the corresponding Clerk backend secret. Never commit it.
    - `CLERK_AUTHORIZED_PARTIES`: comma-separated exact frontend origins, e.g. `http://localhost:3000,https://kdex.krisharma.xyz`. These are the origins where the browser starts Clerk sessions, not the backend origin.
 3. Configure the frontend build with `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` for that same instance. Without a key, no Google button is rendered. If frontend and backend origins differ, the current backend CORS origin allowlist must also include the frontend.
