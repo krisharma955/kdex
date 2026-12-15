@@ -12,4 +12,4 @@ Existing KDEX email/password authentication is unchanged. Google sign-in exchang
 3. Configure the frontend build with `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` for that same instance. Without a key, no Google button is rendered. If frontend and backend origins differ, the current backend CORS origin allowlist must also include the frontend.
 4. Allow the frontend's redirect destinations in Clerk (the app uses `/oauth/callback` and `/oauth/complete`). Run a real sign-in in an isolated development instance; check that a second sign-in returns the same wallet and that an existing password account still signs in.
 
-With `CLERK_ENABLED` unset or false the endpoint is not registered. Flyway adds only the dedicated identity table; existing user and wallet rows are untouched.
+Clerk defaults to enabled and requires a valid issuer, secret, and authorized origins at startup. Set `CLERK_ENABLED=false` to start an environment without Clerk credentials or to disable the endpoint. Flyway adds only the dedicated identity table; existing user and wallet rows are untouched.
