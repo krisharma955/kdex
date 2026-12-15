@@ -8,7 +8,6 @@ import com.k955.kdex.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -16,10 +15,10 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(properties = "clerk.enabled=true")
+@SpringBootTest(properties = { "clerk.enabled=true", "CLERK_ISSUER=https://example.clerk.accounts.dev",
+        "CLERK_SECRET_KEY=isolated-fixture-not-usable", "CLERK_AUTHORIZED_PARTIES=http://localhost:3000" })
 @Transactional
 class ClerkAccountServiceIntegrationTest {
-    @MockitoBean ClerkIdentityVerifier verifier;
     @Autowired ClerkAccountService accounts;
     @Autowired AuthService legacy;
     @Autowired WalletRepository wallets;

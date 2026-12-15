@@ -1,5 +1,6 @@
 package com.k955.kdex.clerk;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
@@ -34,6 +35,7 @@ public class ClerkIdentityVerifier {
     private final String issuer;
     private final Set<String> allowedParties;
 
+    @Autowired
     public ClerkIdentityVerifier(
             @Value("${CLERK_ISSUER:}") String issuer,
             @Value("${CLERK_SECRET_KEY:}") String secret,
