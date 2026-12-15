@@ -54,6 +54,8 @@ public class ClerkAccountService {
         // The generated password is never retained or presented to the user.
         var signup = auth.signup(new SignupRequest(identity.name(), identity.email(),
                 UUID.randomUUID().toString() + UUID.randomUUID()));
+        // JDBC needs the JPA inserts to be visible in this same transaction.
+        users.flush();
         db.sql("insert into clerk_identities (issuer, subject, user_id) values (:issuer, :subject, :userId)")
                 .param("issuer", identity.issuer()).param("subject", identity.subject())
                 .param("userId", signup.user().id()).update();
